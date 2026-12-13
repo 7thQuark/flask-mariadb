@@ -1,0 +1,28 @@
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql   # keeps the data when containers are recreated
+
+  web:
+    build: .
+    ports:
+      - "8000:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      - db
+    # MariaDB takes a few seconds to start. If Flask starts first and can't
+    # connect, it crashes and Docker simply starts it again until it works.
+    restart: on-failure
+
+volumes:
+  db_data:
